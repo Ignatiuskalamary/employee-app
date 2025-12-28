@@ -1,0 +1,177 @@
+<div class="container">
+  <!-- <div>
+    <button (click)="logout()">Logout</button>
+  </div> -->
+  <h2>{{ isEditing ? "Edit Employee" : "Add New Employee" }}</h2>
+  <form
+    [formGroup]="employeeForm"
+    (ngSubmit)="onSubmit()"
+    class="employee-form"
+  >
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>First Name</mat-label>
+        <input
+          matInput
+          formControlName="firstName"
+          placeholder="Enter first name"
+        />
+        <mat-error
+          *ngIf="
+            employeeForm.get('firstName')?.hasError('required') &&
+            employeeForm.get('firstName')?.touched
+          "
+        >
+          First name is required
+        </mat-error>
+        <mat-error *ngIf="employeeForm.get('firstName')?.hasError('pattern')">
+          Only letters and spaces allowed
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Last Name</mat-label>
+        <input
+          matInput
+          formControlName="lastName"
+          placeholder="Enter last name"
+        />
+        <mat-error
+          *ngIf="
+            employeeForm.get('lastName')?.hasError('required') &&
+            employeeForm.get('lastName')?.touched
+          "
+        >
+          Last name is required
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Email</mat-label>
+        <input
+          matInput
+          formControlName="email"
+          type="email"
+          placeholder="Enter email"
+        />
+        <mat-error
+          *ngIf="
+            employeeForm.get('email')?.hasError('required') &&
+            employeeForm.get('email')?.touched
+          "
+        >
+          Email is required
+        </mat-error>
+        <mat-error *ngIf="employeeForm.get('email')?.hasError('email')">
+          Please enter a valid email
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Position</mat-label>
+        <input
+          matInput
+          formControlName="position"
+          placeholder="Enter position"
+        />
+        <mat-error
+          *ngIf="
+            employeeForm.get('position')?.hasError('required') &&
+            employeeForm.get('position')?.touched
+          "
+        >
+          Position is required
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Salary</mat-label>
+        <input
+          matInput
+          formControlName="salary"
+          type="number"
+          placeholder="Enter salary"
+        />
+        <mat-error
+          *ngIf="
+            employeeForm.get('salary')?.hasError('required') &&
+            employeeForm.get('salary')?.touched
+          "
+        >
+          Salary is required
+        </mat-error>
+        <mat-error *ngIf="employeeForm.get('salary')?.hasError('min')">
+          Salary must be at least 10,000
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="form-field full-width">
+      <mat-label>Please Enter or Select Skillsets</mat-label>
+      <input
+        placeholder="Type or select skills (comma separated)"
+        [formControl]="skillsControl"
+        [matAutocomplete]="auto"
+        [matChipInputFor]="chipGrid"
+        (matChipInputTokenEnd)="addSkill($event)"
+        (keydown.enter)="addSkill($event)"
+      />
+      <mat-chip-grid #chipGrid>
+        <mat-chip-row
+          *ngFor="let skill of selectedSkills"
+          (removed)="removeSkill(skill)"
+        >
+          {{ skill }}
+          <button matChipRemove>
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </mat-chip-row>
+      </mat-chip-grid>
+
+      <mat-autocomplete
+        #auto="matAutocomplete"
+        (optionSelected)="addFromAutocomplete($event.option.value)"
+      >
+        <mat-option
+          *ngFor="let skill of filteredSkills | async"
+          [value]="skill"
+        >
+          {{ skill }}
+        </mat-option>
+        <mat-option
+          *ngIf="
+            skillsControl.value &&
+            !availableSkills.includes(skillsControl.value) &&
+            !selectedSkills.includes(skillsControl.value)
+          "
+          [value]="skillsControl.value"
+        >
+          Add "{{ skillsControl.value }}"
+        </mat-option>
+      </mat-autocomplete>
+
+      <mat-hint>Type to search or add custom skills</mat-hint>
+      <mat-error
+        *ngIf="
+          employeeForm.get('skillsets')?.hasError('required') &&
+          employeeForm.get('skillsets')?.touched
+        "
+      >
+        At least one skill is required
+      </mat-error>
+    </mat-form-field>
+
+    <input type="hidden" formControlName="skillsets" />
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="onCancel()">Cancel</button>
+      <button mat-raised-button color="primary" type="submit">
+        {{ isEditing ? "Update" : "Create" }} Employee
+      </button>
+    </div>
+  </form>
+</div>
